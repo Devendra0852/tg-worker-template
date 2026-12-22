@@ -1,0 +1,45 @@
+name: TG Batch Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: 'Start index (0-based)'
+        required: true
+      end:
+        description: 'End index (exclusive)'
+        required: true
+      skip_ids:
+        description: 'Base64 JSON of message IDs to skip'
+        required: false
+        default: 'W10='
+      webhook_url:
+        required: true
+      job_token:
+        required: true
+
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+
+      - name: Run worker
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+          TG_SOURCE: ${{ secrets.TG_SOURCE }}
+          TG_TARGET: ${{ secrets.TG_TARGET }}
+          TG_PLAYLIST: ${{ secrets.TG_PLAYLIST }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          SKIP_IDS: ${{ inputs.skip_ids }}
+          WEBHOOK_URL: ${{ inputs.webhook_url }}
+          JOB_TOKEN: ${{ inputs.job_token }}
+        run: python worker.py
